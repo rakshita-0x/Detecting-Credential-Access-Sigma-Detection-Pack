@@ -1,0 +1,29 @@
+title: Suspicious Admin Access Soon After Logon
+status: experimental
+description: Detects suspicious administrative tool usage shortly after a user logon which may indicate privilege escalation
+author: Your Name
+date: 2026/06/24
+tags:
+    - attack.credential_access
+    - attack.privilege_escalation
+logsource:
+    product: windows
+    service: security
+detection:
+    selection_logon:
+        EventID:
+            - 4624
+            - 4672
+            - 4688
+    selection_admin:
+        EventID: 4688
+        CommandLine|contains:
+            - 'net user'
+            - 'net localgroup'
+            - 'whoami /priv'
+            - 'psexec'
+    condition: selection_logon or selection_admin
+falsepositives:
+    - Legitimate admin activity
+    - IT support sessions
+level: medium
